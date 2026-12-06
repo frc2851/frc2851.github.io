@@ -1,0 +1,217 @@
+:root {
+  --radius: 25px;
+
+  --black: #1c1b19;
+  --white: #f0e6fc;
+  --orange: #f48546;
+  --gold: #efb821;
+  --darkblue: #656cb2;
+  --red: #c75650;
+}
+
+* {
+  box-sizing: border-box !important;
+}
+body {
+  background-color: var(--white);
+  color: var(--black);
+  overflow-x: hidden !important;
+  font-style: normal;
+  font-variant-caps: normal;
+  font-variant-ligatures: normal;
+  font-variant-numeric: normal;
+  font-variant-east-asian: normal;
+  font-variant-alternates: normal;
+  font-kerning: auto;
+  font-optical-sizing: auto;
+  font-feature-settings: normal;
+  font-variation-settings: normal;
+  font-weight: 400;
+  font-stretch: normal;
+  font-size: 15px;
+  line-height: 1.8;
+  font-family: Montserrat, sans-serif;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  margin: 0;
+}
+h1,h2,h3,h4,h5,h6 {
+  margin-block: 0;
+}
+::selection {
+  background: var(--gold);
+}
+body::-webkit-scrollbar {
+  display: none;
+}
+::-webkit-scrollbar { 
+  width: 0 !important
+}
+
+
+
+
+nav {
+  height: 80px;
+  background: #f0e6fccc;
+  backdrop-filter: blur(10px);
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  padding: 10px;
+  border-radius: var(--radius);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center; /* Vertically centers all icons */
+  padding: 0 24px;
+  a, img {height: 60px}
+  @media screen and (max-width: 800px) {
+    height: 60px;
+    a, img {height: 40px;}
+    top: auto;
+    bottom: 10px;
+    width: 90%
+  }
+}
+
+
+h1 {
+  font-size: 50px;
+  text-align: center;
+  font-weight: 900;
+}
+header {
+  width: 100%;
+  height:100dvh;
+}
+#index-bg {
+  background-image: url("/ftc/assets/img/index-bg.jpg");
+  height: 80%;
+  background-size: cover;
+  background-position: 50% 70%;
+  padding: 10px;
+  padding-top: 100px;
+  div {
+    width: 40%;
+    height: 100%;
+    background: var(--white);
+    border-radius: var(--radius);
+    
+    img {
+      width: 50%;
+      margin: 10px 25% 10px 25%;
+    }
+  }
+  p {
+    margin: 0 20%;
+    font-weight: 600;
+    font-size: 18px;
+    text-align: justify;
+  }
+  @media screen and (max-width: 1500px) {
+      h1 { font-size: 30px}
+      p {margin: 10px}
+  }
+  @media screen and (max-width: 800px) {
+    padding-top: 10px;
+    height: 70%;
+    div{width: 100%; height: fit-content}
+  }
+}
+
+#season-progress {
+  width: 80%;
+  margin: 0 auto;
+  padding: 10px 0;
+  font-size: 20px; font-weight: 800;
+  div div {
+    width: fit-content;
+    height: 75px;
+    border-radius: var(--radius);
+    text-align: center;
+    font-size: 30px;
+    padding: 10px;
+    a {text-decoration:none;color: var(--black);}
+    background: var(--orange);
+    margin-right: 10px;
+  }
+}
+.champ-m {display: none} .champ {display: block}
+@media screen and (max-width: 800px){
+  .umeet{display: none;}
+  .meet{width: 140px !important;}
+  .champ-m {display: block} .champ {display: none}
+}
+
+
+#pagehead {
+  height: auto;
+  width: 100%;
+  background: url("/ftc/assets/img/gears.png");
+  background-size: cover;
+  color: var(--white);
+  margin-bottom: 30px;
+  padding-top: 100px;
+  @media screen and (max-width: 800px) {
+    padding-top: 0;
+  }
+}
+#watchiframe {
+  width: 600px;
+  display: block;
+  margin:auto;
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: var(--radius);
+  @media screen and (max-width: 620px) {
+    width: 80%
+  }
+}
+#refreshBtn {
+  width: 200px;
+  height: 50px;
+  display: block;
+  margin: 20px auto 0 auto;
+  background: var(--orange);
+  color: var(--black);
+  border-radius: var(--radius);
+  border: none;
+  font-family: Montserrat;
+  font-weight: 800;
+  cursor: pointer;
+}
+#status {
+  text-align: center;
+  margin-block: none;
+}
+#table-container {
+  width: fit-content;
+  display: block;
+  margin: auto;
+}
+table {
+  text-align: center;
+}
+tr {
+  background: var(--white);
+  font-weight: 700;
+}
+tr td + td {
+  background: var(--red);
+  color: var(--white);
+  padding: 10px;
+  border-radius: 5px;
+}
+tr td + td + td {
+  background: var(--black);
+  color: var(--white);
+}
+tr td + td + td + td {
+  background: var(--darkblue);
+  color: var(--white);
+}
+tr td + td + td + td + td {
+  background: var(--white);
+  color: var(--black);
+}

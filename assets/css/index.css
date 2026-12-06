@@ -211,7 +211,9 @@ a {
   transition: all .5s ease-in-out;
   border-radius: 40px;
   background-color: #000000aa;
-  backdrop-filter: blur(10px);
+  a {
+    width: 33.33%;
+  }
 }
 #navbarlogo {
   margin-right: 20px;
@@ -824,8 +826,8 @@ footer {
   }
 }
 
-.miwk527 {
-  /* background-image: url("/assets/img/comps/miwk527.jpg") !important; */
+.mimcc27 {
+  /* background-image: url("/assets/img/comps/mimcc27.jpg") !important; */
 }
 .mibel27 {
   /* background-image: url("/assets/img/comps/mibel27.jpg") !important; */

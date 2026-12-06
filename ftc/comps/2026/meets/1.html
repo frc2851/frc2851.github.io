@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- Metadata -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Site Description -->
+    <meta name="description" content="Project FIRST First is Crevolution's initiative to spread STEAM opportunities throughout their community. By working to make FIRST the “first” priority in our district, we have been able to start, mentor, and host events for a 30-team FTC league!.">
+    <meta property="og:description" content="Project FIRST First is Crevolution's initiative to spread STEAM opportunities throughout their community. By working to make FIRST the “first” priority in our district, we have been able to start, mentor, and host events for a 30-team FTC league!">
+
+    <!-- Keywords -->
+    <meta name="keywords" content="Project First First, PFF, Crevolution, Project FirstFirst, ProjectFirst First, ProjectFirstFirst, FTC, FLL, Utica FTC League, Utica FTC, UCS, Utica Community Schools, Robotics, Utica Community Schools Robotics, LEGO Robotics, LEGO">
+    <link rel="canonical" href="https://crevolution.org/ftc">
+
+    <!-- OG -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://crevolution.org/ftc">
+    <meta property="og:site_name" content="Project First First">
+
+    <!-- Image -->
+    <meta property="og:image" content="/assets/img/logos/icon.svg">
+
+    <!-- Page Title & Favicon-->
+    <title>Project First First</title>
+    <link rel="icon" href="/ftc/assets/img/logos/whitepff.svg" type="image/png" sizes="16x16">
+      
+    <!-- Link JS & CSS -->
+
+    <script src="/assets/js/jquery.js"></script>
+    <link rel="stylesheet" href="/ftc/index.css">
+
+    <!-- Google Fonts connection -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&amp;display=swap">
+  </head>
+  <body> 
+    <div id="pffnav-placeholder">
+    </div>
+    <script>
+    $(function(){
+      $("#pffnav-placeholder").load("/ftc/assets/nav.html");
+    });
+    </script>
+    <section id="pagehead">
+      <h1>2026 Meet 1</h1>
+    </section>
+    
+    <section>
+        <button id="refreshBtn" type="button">Refresh Scores</button>
+        <p id="status">Loading scores...</p>
+            <div id="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th colspan="2">RED</th>
+                            <th>Match</th>
+                            <th colspan="2">BLUE</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scoresBody"></tbody>
+                </table>
+            </div>
+<script>
+        // Locked competition configuration
+        const SEASON = 2026;
+        const EVENT_CODE = 'USMIUTM1';
+        const GRAPHQL_URL = 'https://api.ftcscout.org/graphql';
+
+        const refreshBtn = document.getElementById('refreshBtn');
+        const statusEl = document.getElementById('status');
+        const scoresBody = document.getElementById('scoresBody');
+
+        // Basic HTML escaping for safe table rendering
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, c => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[c]));
+        }
+
+        // Send a GraphQL query to FTCScout (CORS-enabled)
+        async function gqlRequest(query, variables = {}) {
+            const res = await fetch(GRAPHQL_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ query, variables })
+            });
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+
+            const json = await res.json();
+            if (json.errors && json.errors.length > 0) {
+                throw new Error(json.errors.map(e => e.message).join('; '));
+            }
+            return json.data;
+        }
+
+        // Detect the 2026 MatchScores GraphQL union member(s) that have red/blue alliances
+        async function getScoreFragments() {
+            const schemaData = await gqlRequest(`
+                query {
+                    __type(name: "MatchScores") {
+                        possibleTypes {
+                            name
+                            fields { name }
+                        }
+                    }
+                }
+            `);
+
+            const types = schemaData?.__type?.possibleTypes || [];
+            const matching = types.filter(t => {
+                const fieldNames = (t.fields || []).map(f => f.name);
+                return t.name.includes(String(SEASON)) &&
+                       fieldNames.includes('red') &&
+                       fieldNames.includes('blue');
+            });
+
+            // Fallback to standard naming if introspection is restricted
+            if (matching.length === 0) {
+                return `... on MatchScores${SEASON} { red { totalPoints } blue { totalPoints } }`;
+            }
+
+            return matching
+                .map(t => `... on ${t.name} { red { totalPoints } blue { totalPoints } }`)
+                .join('\n');
+        }
+
+        // Fetch and render matches for USMIUTM6 (2026-2027)
+        async function fetchScores() {
+            refreshBtn.disabled = true;
+            statusEl.textContent = 'Loading scores...';
+
+            try {
+                const scoreFragments = await getScoreFragments();
+
+                const data = await gqlRequest(`
+                    query EventMatches($season: Int!, $code: String!) {
+                        eventByCode(season: $season, code: $code) {
+                            name
+                            matches {
+                                matchNum
+                                series
+                                tournamentLevel
+                                hasBeenPlayed
+                                teams {
+                                    alliance
+                                    teamNumber
+                                }
+                                scores {
+                                    ${scoreFragments}
+                                }
+                            }
+                        }
+                    }
+                `, { season: SEASON, code: EVENT_CODE });
+
+                const event = data?.eventByCode;
+                if (!event) {
+                    scoresBody.innerHTML = '';
+                    statusEl.textContent = `Event ${EVENT_CODE} not found for season ${SEASON}.`;
+                    return;
+                }
+
+                const matches = Array.isArray(event.matches) ? event.matches : [];
+                if (matches.length === 0) {
+                    scoresBody.innerHTML = '';
+                    statusEl.textContent = 'No matches posted yet.';
+                    return;
+                }
+
+                scoresBody.innerHTML = matches.map((m, idx) => {
+                    const teams = Array.isArray(m.teams) ? m.teams : [];
+                    const redTeams = teams
+                        .filter(t => String(t.alliance || '').toLowerCase() === 'red')
+                        .map(t => t.teamNumber)
+                        .join(', ');
+                    const blueTeams = teams
+                        .filter(t => String(t.alliance || '').toLowerCase() === 'blue')
+                        .map(t => t.teamNumber)
+                        .join(', ');
+
+                    const played = Boolean(m.hasBeenPlayed) && m.scores?.red && m.scores?.blue;
+                    const redScore = played ? m.scores.red.totalPoints : '-';
+                    const blueScore = played ? m.scores.blue.totalPoints : '-';
+
+                    const level = m.tournamentLevel || 'Match';
+                    const num = m.matchNum ?? (idx + 1);
+                    const label = level === 'Quals' ? `Qual ${num}` : `${level} ${m.series ? m.series + '-' : ''}${num}`;
+
+                    return `
+                        <tr>
+                            <td>${escapeHtml(redTeams || 'TBD')}</td>
+                            <td>${escapeHtml(redScore)}</td>
+                            <td>${escapeHtml(label)}</td>
+                            <td>${escapeHtml(blueScore)}</td>
+                            <td>${escapeHtml(blueTeams || 'TBD')}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                statusEl.textContent = `Loaded ${matches.length} matches from ${event.name || EVENT_CODE}.`;
+            } catch (err) {
+                scoresBody.innerHTML = '';
+                statusEl.textContent = `Error loading scores: ${err.message || 'Network error'}`;
+            } finally {
+                refreshBtn.disabled = false;
+            }
+        }
+
+        refreshBtn.addEventListener('click', fetchScores);
+        fetchScores();
+    </script>
+    </section>
+  </body>
+</html>
