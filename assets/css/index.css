@@ -211,9 +211,7 @@ a {
   transition: all .5s ease-in-out;
   border-radius: 40px;
   background-color: #000000aa;
-  a {
-    width: 33.33%;
-  }
+  backdrop-filter: blur(10px);
 }
 #navbarlogo {
   margin-right: 20px;
